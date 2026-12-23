@@ -13,6 +13,7 @@ const Navbar = ({ view, onView, search, onSearch }) => {
 
   const navRef = useRef();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false); // phone menu
 
   useEffect(() => {
     const handleScroll = () => {
@@ -25,10 +26,19 @@ const Navbar = ({ view, onView, search, onSearch }) => {
   return (
     <div ref={navRef} className='navbar'>
       <div className="navbar-left">
-        <img src={logo} alt="logo" onClick={()=>onView("Home")} />
-        <ul>
+        <button
+          type="button"
+          className={menuOpen ? 'menu-btn open' : 'menu-btn'}
+          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={menuOpen}
+          onClick={()=>{ setMenuOpen(!menuOpen); if (searchOpen) { setSearchOpen(false); onSearch("") } }}
+        >
+          <span></span><span></span><span></span>
+        </button>
+        <img src={logo} alt="logo" onClick={()=>{ setMenuOpen(false); onView("Home") }} />
+        <ul className={menuOpen ? 'open' : ''}>
           {LINKS.map((name) => (
-            <li key={name} className={view === name ? 'active' : ''} onClick={()=>onView(name)}>{name}</li>
+            <li key={name} className={view === name ? 'active' : ''} onClick={()=>{ setMenuOpen(false); onView(name) }}>{name}</li>
           ))}
         </ul>
       </div>
@@ -47,11 +57,11 @@ const Navbar = ({ view, onView, search, onSearch }) => {
           src={search_icon}
           alt="search"
           className='icons'
-          onClick={()=>{ setSearchOpen(!searchOpen); onSearch("") }}
+          onClick={()=>{ setMenuOpen(false); setSearchOpen(!searchOpen); onSearch("") }}
         />
         <p
           className={view === "Children" ? 'children-link active' : 'children-link'}
-          onClick={()=>{ setSearchOpen(false); onView("Children") }}
+          onClick={()=>{ setMenuOpen(false); setSearchOpen(false); onView("Children") }}
         >
           Children
         </p>

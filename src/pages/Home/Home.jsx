@@ -6,6 +6,7 @@ import play_icon from '../../assets/play_icon.png'
 import info_icon from '../../assets/info_icon.png'
 import TitleCards from '../../components/TitleCards/TitleCards'
 import Footer from '../../components/Footer/Footer'
+import { toast } from 'react-toastify'
 
 // each row is [title, TMDB path]
 const ROWS = {
@@ -41,6 +42,9 @@ const LANGUAGES = [
   ["en", "English"], ["hi", "Hindi"], ["ne", "Nepali"], ["ko", "Korean"],
   ["ja", "Japanese"], ["es", "Spanish"], ["fr", "French"],
 ]
+
+// same toastId so repeated clicks don't stack popups
+const showSelectMessage = () => toast.info('Select Movies to Play.', { toastId: 'select-movie' })
 
 const Home = () => {
 
@@ -116,8 +120,8 @@ const Home = () => {
             <h1 className='caption-title'>Find your next movie</h1>
             <p>Browse popular and upcoming films and watch their trailers.</p>
             <div className="hero-btns">
-              <button className='btn'><img src={play_icon} alt="play_icon"/>Play</button>
-              <button className='btn dark-btn'><img src={info_icon} alt="info_icon"/>More Info</button>
+              <button type='button' className='btn' onClick={showSelectMessage}><img src={play_icon} alt="play_icon"/>Play</button>
+              <button type='button' className='btn dark-btn' onClick={showSelectMessage}><img src={info_icon} alt="info_icon"/>More Info</button>
             </div>
             <TitleCards {...listProps} />
           </div>

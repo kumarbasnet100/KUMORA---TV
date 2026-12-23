@@ -2,6 +2,7 @@
     position: relative;
 }
 .banner-img{
+    display: block;
     width: 100%;
     mask-image: linear-gradient(to right, transparent, black 75%);
 }
@@ -20,8 +21,13 @@
     font-size: 17px;
     margin-bottom: 20px;
 }
+/* keep card titles at their own size inside the banner */
+.hero-caption .card p{
+    margin-bottom: 0;
+}
 .hero-btns{
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     margin-bottom: 50px;
 }
@@ -56,12 +62,8 @@
 }
 .more-cards.page{
     padding-top: 110px;
+    padding-right: 6%;
     min-height: 70vh;
-}
-@media (max-width: 800px){
-    .more-cards.page{
-        padding-top: 150px;
-    }
 }
 .language-select{
     appearance: none;
@@ -75,47 +77,47 @@
     border-radius: 999px;
     cursor: pointer;
 }
-@media (max-width: 1024px){
-    .hero-caption .caption-img{
-        display: none;
+@media (max-width: 1100px){
+    .more-cards.page{
+        padding-top: 120px;
     }
-    .hero-btns{
-        margin-bottom: 30px;
+    /* banner first, caption flows below so it never hides under the navbar */
+    .banner-img{
+        height: clamp(360px, 60vh, 640px);
+        object-fit: cover;
+        mask-image: linear-gradient(to bottom, black 55%, transparent);
     }
-}
-@media (max-width: 800px){
     .hero-caption{
+        position: relative;
+        margin-top: -100px;
         padding-left: 4%;
     }
-    .caption-img{
-        margin-bottom: 10px;
-        width: 40%;
-    }
-    .hero-caption p{
-        font-size: 12px;
-        margin-bottom: 10px;
-    }
-    .hero-btns .btn img{
-        width: 20px;
+    .hero-btns{
+        margin-bottom: 0;
     }
     .more-cards{
         padding-left: 4%;
     }
+    .more-cards.page{
+        padding-right: 4%;
+    }
 }
 @media (max-width: 550px){
-    .caption-img{
-        display: none;
-    }
-    .hero-btns .btn img{
-        width: 15px;
+    .banner-img{
+        height: 55vh;
+        min-height: 320px;
     }
     .hero-caption p{
-        font-size: 10px;
-        margin-bottom: 5px;
+        font-size: 13px;
+        margin-bottom: 14px;
+        padding-right: 4%;
+    }
+    .hero-btns .btn img{
+        width: 18px;
     }
     .hero-btns .btn{
-        padding: 4px 10px;
-        gap: 5px;
-        font-size: 10px;
+        padding: 8px 16px;
+        gap: 6px;
+        font-size: 13px;
     }
 }

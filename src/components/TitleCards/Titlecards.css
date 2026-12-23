@@ -14,16 +14,24 @@
     display: none;
 }
 .card-list img{
+    display: block;
     width: 240px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
     border-radius: 4px;
     cursor: pointer;
 }
 .card-list .card{
     position: relative;
+    flex-shrink: 0;
 }
 .card-list.grid{
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     overflow-x: visible;
+}
+.card-list.grid img{
+    width: 100%;
 }
 .card-list .list-btn{
     position: absolute;
@@ -41,33 +49,44 @@
 .card-list .card p{
     position: absolute;
     bottom: 10px;
+    left: 10px;
     right: 10px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: right;
     text-decoration: none;
     color: white;
 }
 @media (max-width: 800px){
     .title-cards{
-        margin-top: 20px;
-        margin-bottom: 0px;
+        margin-top: 24px;
+        margin-bottom: 0;
     }
     .title-cards h2{
         font-size: 20px;
     }
     .card-list img{
-        width: 200px;
+        width: 220px;
     }
-    .card-list p{
-        font-size: 12px;
+    .card-list .card p{
+        font-size: 13px;
     }
 }
 @media (max-width: 550px){
     .title-cards h2{
-        font-size: 15px;
+        font-size: 17px;
     }
     .card-list img{
-        width: 165px;
+        width: 44vw;
     }
-    .card-list p{
-        font-size: 10px;
+    .card-list.grid{
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+    .card-list .card p{
+        bottom: 6px;
+        left: 6px;
+        right: 6px;
+        font-size: 11px;
     }
 }

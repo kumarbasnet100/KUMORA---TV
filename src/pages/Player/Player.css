@@ -21,9 +21,27 @@
     justify-content: space-between;
     width: 90%;
 }
+@media (max-width: 1024px) {
+    .player{
+        height: 100dvh;
+        gap: 12px;
+    }
+    .player iframe{
+        width: 95%;
+        height: auto;
+        aspect-ratio: 16 / 9;
+        max-height: 70dvh;
+    }
+}
 @media (max-width: 800px) {
+    .player img{
+        width: 38px;
+        top: 14px;
+        left: 14px;
+    }
     .player-info{
         width: 95%;
+        gap: 10px;
         font-size: 13px;
     }
 }
