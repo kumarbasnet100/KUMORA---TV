@@ -3,24 +3,28 @@ import "./Titlecards.css";
 import { Link } from "react-router-dom";
 import PropTypes from "prop-types";
 
-const TitleCards = ({ title, category }) => {
+const TitleCards = ({ title, path = "movie/now_playing", items, grid, myList, onToggle }) => {
   const [apiData, setApiData] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!items);
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    if (items) return; // My List already has its data
+    const controller = new AbortController();
+
     const fetchData = async () => {
+      setLoading(true);
+      setError(null);
       try {
+        const separator = path.includes("?") ? "&" : "?";
         const response = await fetch(
-          `https://api.themoviedb.org/3/movie/${
-            category ? category : "now_playing"
-          }?language=en-US&page=1`,
+          `https://api.themoviedb.org/3/${path}${separator}language=en-US&page=1`,
           {
-            method: "GET",
             headers: {
               accept: "application/json",
               Authorization: `Bearer ${import.meta.env.VITE_TMDB_AUTH_TOKEN}`,
             },
+            signal: controller.signal,
           }
         );
 
@@ -29,36 +33,65 @@ const TitleCards = ({ title, category }) => {
         }
 
         const data = await response.json();
-        setApiData(data.results);
+        const type = path.includes("tv") ? "tv" : "movie";
+        setApiData(
+          data.results
+            .map((item) => ({ ...item, media_type: item.media_type || type }))
+            .filter((item) => item.media_type !== "person" && item.backdrop_path)
+        );
+        setLoading(false);
       } catch (error) {
+        if (error.name === "AbortError") return;
         setError(error.message);
-      } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, [category]);
+    return () => controller.abort();
+  }, [path, items]);
+
+  const cards = items || apiData;
 
   if (loading) return <div className="loading">Loading...</div>;
   if (error) return <div className="error">Error: {error}</div>;
 
   return (
     <div className="title-cards">
-      <h2>{title ? title : "Popular on Netflix"}</h2>
-      <div className="card-list">
-        {apiData.map((card) => (
-          <Link to={`/player/${card.id}`} className="card" key={card.id}>
-            {card.backdrop_path && (
+      <h2>{title || "Popular Now"}</h2>
+      {cards.length === 0 && <p>Nothing here yet.</p>}
+      <div className={grid ? "card-list grid" : "card-list"}>
+        {cards.map((card) => {
+          const name = card.title || card.name;
+          const saved = myList.some(
+            (m) => m.id === card.id && m.media_type === card.media_type
+          );
+          return (
+            <Link
+              to={`/player/${card.id}?type=${card.media_type}`}
+              className="card"
+              key={`${card.media_type}-${card.id}`}
+            >
               <img
                 src={`https://image.tmdb.org/t/p/w500${card.backdrop_path}`}
-                alt={card.original_title || "Movie poster"}
+                alt={name}
                 loading="lazy"
               />
-            )}
-            <p>{card.original_title}</p>
-          </Link>
-        ))}
+              <button
+                type="button"
+                className="list-btn"
+                aria-label={saved ? `Remove ${name} from My List` : `Add ${name} to My List`}
+                onClick={(e) => {
+                  e.preventDefault(); // don't open the player
+                  onToggle(card);
+                }}
+              >
+                {saved ? "✓" : "+"}
+              </button>
+              <p>{name}</p>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );
@@ -66,7 +99,11 @@ const TitleCards = ({ title, category }) => {
 
 TitleCards.propTypes = {
   title: PropTypes.string,
-  category: PropTypes.string,
+  path: PropTypes.string,
+  items: PropTypes.array,
+  grid: PropTypes.bool,
+  myList: PropTypes.array.isRequired,
+  onToggle: PropTypes.func.isRequired,
 };
 
 export default TitleCards;

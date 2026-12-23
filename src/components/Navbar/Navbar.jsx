@@ -1,48 +1,66 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './Navbar.css'
-import logo from '../../assets/logo.png'
+import logo from '../../assets/logo.svg'
 import search_icon from '../../assets/search_icon.svg'
 import bell_icon from '../../assets/bell_icon.svg'
 import caret_icon from '../../assets/caret_icon.svg'
-import profile_img from '../../assets/profile_img.png'
+import profile_img from '../../assets/avatar.svg'
 import { logout } from '../../firebase'
 
-const Navbar = () => {
+const LINKS = ["Home", "TV Shows", "Movies", "New & Popular", "My List", "Browse by Languages"]
+
+const Navbar = ({ view, onView, search, onSearch }) => {
 
   const navRef = useRef();
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
-    window.addEventListener('scroll',()=>{
-      if(window.scrollY >= 80){
-        navRef.current.classList.add('nav-dark')
-      }else{
-        navRef.current.classList.remove('nav-dark')
-      }
-    })
+    const handleScroll = () => {
+      navRef.current.classList.toggle('nav-dark', window.scrollY >= 80)
+    }
+    window.addEventListener('scroll', handleScroll)
+    return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
   return (
     <div ref={navRef} className='navbar'>
       <div className="navbar-left">
-        <img src={logo} alt="logo" />
+        <img src={logo} alt="logo" onClick={()=>onView("Home")} />
         <ul>
-          <li>Home</li>
-          <li>TV Shows</li>
-          <li>Movies</li>
-          <li>New & Popular</li>
-          <li>My List</li>
-          <li>Browse by Languages</li>
+          {LINKS.map((name) => (
+            <li key={name} className={view === name ? 'active' : ''} onClick={()=>onView(name)}>{name}</li>
+          ))}
         </ul>
       </div>
       <div className="navbar-right">
-        <img src={search_icon} alt="search_icon" className='icons' />
-        <p>Children</p>
+        {searchOpen && (
+          <input
+            className='search-input'
+            type="search"
+            placeholder='Movies and TV shows'
+            value={search}
+            onChange={(e)=>onSearch(e.target.value)}
+            autoFocus
+          />
+        )}
+        <img
+          src={search_icon}
+          alt="search"
+          className='icons'
+          onClick={()=>{ setSearchOpen(!searchOpen); onSearch("") }}
+        />
+        <p
+          className={view === "Children" ? 'children-link active' : 'children-link'}
+          onClick={()=>{ setSearchOpen(false); onView("Children") }}
+        >
+          Children
+        </p>
         <img src={bell_icon} alt="bell_icon"  className='icons'/>
         <div className="navbar-profile">
         <img src={profile_img} alt="profile_img" className='profile'/>
         <img src={caret_icon} alt="caret_icon" />
         <div className="dropdown">
-          <p onClick={()=>{logout()}}>Sign Out of Netflix</p>
+          <p onClick={()=>{logout()}}>Sign Out</p>
         </div>
         </div>
       </div>

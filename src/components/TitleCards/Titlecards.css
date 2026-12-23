@@ -21,6 +21,23 @@
 .card-list .card{
     position: relative;
 }
+.card-list.grid{
+    flex-wrap: wrap;
+    overflow-x: visible;
+}
+.card-list .list-btn{
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+    color: white;
+    background: #030712cc;
+    border: 1px solid #38bdf8;
+    border-radius: 50%;
+    cursor: pointer;
+}
 .card-list .card p{
     position: absolute;
     bottom: 10px;
